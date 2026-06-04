@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>🛡️ Cyber Challenge</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#020617,#0f172a,#111827);
+color:white;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.container{
+width:100%;
+max-width:900px;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(12px);
+border-radius:25px;
+padding:30px;
+box-shadow:0 0 30px rgba(56,189,248,.15);
+}
+
+.screen{
+display:none;
+animation:fade .4s ease;
+}
+
+.active{
+display:block;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:translateY(10px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+h1{
+text-align:center;
+color:#38bdf8;
+margin-bottom:15px;
+}
+
+.story{
+background:#0f172a;
+padding:20px;
+border-radius:15px;
+line-height:1.7;
+margin-bottom:25px;
+border:1px solid rgba(56,189,248,.2);
+}
+
+.btn{
+width:100%;
+padding:15px;
+margin:10px 0;
+border:none;
+border-radius:12px;
+background:#2563eb;
+color:white;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+transition:.3s;
+}
+
+.btn:hover{
+transform:translateY(-2px);
+background:#1d4ed8;
+}
+
+.stats{
+display:flex;
+justify-content:space-between;
+margin-bottom:15px;
+font-weight:bold;
+}
+
+.life{
+color:#ef4444;
+}
+
+.timer{
+color:#facc15;
+}
+
+.progress{
+height:14px;
+background:#1e293b;
+border-radius:20px;
+overflow:hidden;
+margin-bottom:25px;
+}
+
+.progress-bar{
+height:100%;
+width:0%;
+background:#38bdf8;
+transition:.4s;
+}
+
+.question{
+font-size:1.4rem;
+margin-bottom:20px;
+line-height:1.5;
+}
+
+.answers{
+display:flex;
+flex-direction:column;
+gap:12px;
+}
+
+.answer{
+background:#334155;
+color:white;
+border:none;
+padding:15px;
+border-radius:12px;
+cursor:pointer;
+text-align:left;
+transition:.3s;
+}
+
+.answer:hover{
+background:#475569;
+}
+
+.correct{
+background:#16a34a !important;
+}
+
+.wrong{
+background:#dc2626 !important;
+}
+
+.explanation{
+display:none;
+margin-top:20px;
+background:#1e293b;
+padding:15px;
+border-radius:12px;
+line-height:1.6;
+}
+
+.medal{
+font-size:90px;
+text-align:center;
+margin:20px 0;
+}
+
+.result-box{
+text-align:center;
+}
+
+.score{
+font-size:1.5rem;
+margin:15px 0;
+color:#facc15;
+}
+
+.final-message{
+font-size:1.2rem;
+line-height:1.7;
+}
+
+@media(max-width:600px){
+
+.question{
+font-size:1.2rem;
+}
+
+.container{
+padding:20px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- INICIO -->
+
+<div id="home" class="screen active">
+
+<h1>🛡️ Cyber Challenge</h1>
+
+<div class="story">
+
+🚨 ALERTA DE SEGURIDAD 🚨
+
+<br><br>
+
+Una empresa ha detectado actividad sospechosa en sus sistemas.
+
+Los atacantes intentan robar información sensible y comprometer la red corporativa.
+
+<br><br>
+
+Tu misión es responder correctamente a los desafíos de ciberseguridad para detener el ataque antes de que sea demasiado tarde.
+
+<br><br>
+
+¿Estás preparado?
+
+</div>
+
+<button class="btn" onclick="showScreen('difficulty')">
+🚀 Iniciar misión
+</button>
+
+</div>
+
+<!-- DIFICULTAD -->
+
+<div id="difficulty" class="screen">
+
+<h1>Selecciona dificultad</h1>
+
+<button class="btn" onclick="startGame('facil')">
+🟢 Nivel Fácil
+</button>
+
+<button class="btn" onclick="startGame('medio')">
+🟠 Nivel Medio
+</button>
+
+<button class="btn" onclick="startGame('dificil')">
+🔴 Nivel Difícil
+</button>
+
+</div>
+
+<!-- JUEGO -->
+
+<div id="game" class="screen">
+
+<div class="stats">
+
+<div class="life">
+❤️ Vidas: <span id="lives">3</span>
+</div>
+
+<div class="timer">
+⏱️ <span id="timer">15</span>s
+</div>
+
+</div>
+
+<div class="progress">
+<div id="progressBar" class="progress-bar"></div>
+</div>
+
+<div id="questionCounter"></div>
+
+<div id="question" class="question"></div>
+
+<div id="answers" class="answers"></div>
+
+<div id="explanation" class="explanation"></div>
+
+<button
+id="nextBtn"
+class="btn"
+style="display:none"
+onclick="nextQuestion()">
+➡️ Siguiente
+</button>
+
+</div>
+
+<!-- RESULTADO -->
+
+<div id="result" class="screen">
+
+<div class="result-box">
+
+<h1>Misión completada</h1>
+
+<div id="medal" class="medal"></div>
+
+<div id="score" class="score"></div>
+
+<div id="message" class="final-message"></div>
+
+<button class="btn" onclick="location.reload()">
+🔄 Jugar otra vez
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const quizzes = {
+
+facil:[
+{
+q:"🔐 ¿Qué contraseña es más segura?",
+a:["123456","password","M1C0ntr4s3ñ@Segura!"],
+c:2,
+e:"Las contraseñas largas con símbolos, números y letras son mucho más difíciles de adivinar."
+},
+{
+q:"📧 ¿Qué debes hacer si recibes un email sospechoso?",
+a:["Abrir enlaces","Ignorarlo o reportarlo","Descargar archivos"],
+c:1,
+e:"Los correos sospechosos pueden contener ataques de phishing."
+},
+{
+q:"🦠 ¿Qué es un virus informático?",
+a:["Un malware dañino","Un videojuego","Una red social"],
+c:0,
+e:"Los virus son programas diseñados para dañar sistemas o robar información."
+},
+{
+q:"🌐 ¿Qué significa HTTPS?",
+a:["Internet rápido","Conexión segura","Página falsa"],
+c:1,
+e:"HTTPS cifra la comunicación entre el navegador y el servidor."
+},
+{
+q:"👨‍💻 ¿Qué es phishing?",
+a:["Ataque para robar datos","Antivirus","App de música"],
+c:0,
+e:"El phishing intenta engañar al usuario para obtener credenciales."
+}
+],
+
+medio:[
+{
+q:"🛡️ ¿Qué hace un firewall?",
+a:["Protege la red","Borra fotos","Cocina comida"],
+c:0,
+e:"El firewall filtra conexiones y bloquea accesos no autorizados."
+},
+{
+q:"📱 ¿Qué es la autenticación multifactor?",
+a:["Virus","Capa extra de seguridad","Navegador"],
+c:1,
+e:"Añade una verificación adicional además de la contraseña."
+},
+{
+q:"☁️ ¿Cuál es un riesgo del WiFi público?",
+a:["Más batería","Robo de información","Más velocidad"],
+c:1,
+e:"Los atacantes pueden interceptar datos en redes inseguras."
+},
+{
+q:"🔎 ¿Qué es malware?",
+a:["Software malicioso","Juego online","Navegador"],
+c:0,
+e:"Malware es cualquier software diseñado para causar daño."
+},
+{
+q:"🧠 ¿Qué utiliza la ingeniería social?",
+a:["Manipulación de personas","Mejorar hardware","Diseñar videojuegos"],
+c:0,
+e:"Busca engañar a las personas para obtener acceso o información."
+}
+],
+
+dificil:[
+{
+q:"🕵️ ¿Qué es un ataque DDoS?",
+a:["Saturación de servicios","Antivirus","Backup"],
+c:0,
+e:"Un DDoS envía grandes cantidades de tráfico para bloquear servicios."
+},
+{
+q:"🔑 ¿Qué hace el cifrado?",
+a:["Oculta información","Acelera Internet","Borra archivos"],
+c:0,
+e:"Convierte datos legibles en información protegida."
+},
+{
+q:"📂 ¿Qué es ransomware?",
+a:["Secuestra archivos","Impresora","Navegador"],
+c:0,
+e:"Cifra archivos y exige un rescate para recuperarlos."
+},
+{
+q:"🧪 ¿Qué es pentesting?",
+a:["Prueba de seguridad","Banco online","Videojuego"],
+c:0,
+e:"Simula ataques reales para encontrar vulnerabilidades."
+},
+{
+q:"🌍 ¿Qué protocolo es seguro para navegar?",
+a:["HTTP","FTP","HTTPS"],
+c:2,
+e:"HTTPS utiliza cifrado TLS para proteger la comunicación."
+}
+]
+
+};
+
+let currentQuiz=[];
+let currentQuestion=0;
+let score=0;
+let lives=3;
+let timer=15;
+let countdown;
+
+function showScreen(id){
+
+document.querySelectorAll('.screen').forEach(screen=>{
+screen.classList.remove('active');
+});
+
+document.getElementById(id).classList.add('active');
+
+}
+
+function startGame(level){
+
+currentQuiz=[...quizzes[level]].sort(()=>Math.random()-0.5);
+
+currentQuestion=0;
+score=0;
+lives=3;
+
+showScreen("game");
+
+loadQuestion();
+
+}
+
+function loadQuestion(){
+
+clearInterval(countdown);
+
+timer=15;
+
+document.getElementById("timer").textContent=timer;
+
+countdown=setInterval(()=>{
+
+timer--;
+
+document.getElementById("timer").textContent=timer;
+
+if(timer<=0){
+
+clearInterval(countdown);
+
+loseLife();
+
+}
+
+},1000);
+
+const q=currentQuiz[currentQuestion];
+
+document.getElementById("questionCounter").innerHTML=
+`Pregunta ${currentQuestion+1} de ${currentQuiz.length}`;
+
+document.getElementById("question").innerHTML=q.q;
+
+document.getElementById("lives").textContent=lives;
+
+document.getElementById("progressBar").style.width=
+((currentQuestion/currentQuiz.length)*100)+"%";
+
+document.getElementById("nextBtn").style.display="none";
+
+document.getElementById("explanation").style.display="none";
+
+const answers=document.getElementById("answers");
+
+answers.innerHTML="";
+
+q.a.forEach((answer,index)=>{
+
+const btn=document.createElement("button");
+
+btn.className="answer";
+
+btn.innerHTML=answer;
+
+btn.onclick=()=>checkAnswer(index);
+
+answers.appendChild(btn);
+
+});
+
+}
+
+function checkAnswer(index){
+
+clearInterval(countdown);
+
+const q=currentQuiz[currentQuestion];
+
+const buttons=document.querySelectorAll(".answer");
+
+buttons.forEach(btn=>btn.disabled=true);
+
+if(index===q.c){
+
+score++;
+
+buttons[index].classList.add("correct");
+
+}else{
+
+buttons[index].classList.add("wrong");
+
+buttons[q.c].classList.add("correct");
+
+lives--;
+
+}
+
+document.getElementById("lives").textContent=lives;
+
+if(lives<=0){
+
+finishGame();
+
+return;
+
+}
+
+showExplanation();
+
+}
+
+function loseLife(){
+
+lives--;
+
+document.getElementById("lives").textContent=lives;
+
+if(lives<=0){
+
+finishGame();
+
+}else{
+
+nextQuestion();
+
+}
+
+}
+
+function showExplanation(){
+
+const q=currentQuiz[currentQuestion];
+
+const box=document.getElementById("explanation");
+
+box.style.display="block";
+
+box.innerHTML=
+"<strong>📘 Explicación:</strong><br><br>"+q.e;
+
+document.getElementById("nextBtn").style.display="block";
+
+}
+
+function nextQuestion(){
+
+currentQuestion++;
+
+if(currentQuestion>=currentQuiz.length){
+
+finishGame();
+
+return;
+
+}
+
+loadQuestion();
+
+}
+
+function finishGame(){
+
+clearInterval(countdown);
+
+showScreen("result");
+
+const total=currentQuiz.length;
+
+const percentage=Math.round((score/total)*100);
+
+let medal;
+let message;
+
+if(percentage<50){
+
+medal="🥉";
+message="Necesitas seguir entrenando tus habilidades de ciberseguridad.";
+
+}else if(percentage<80){
+
+medal="🥈";
+message="Buen trabajo. Has contenido parte del ataque.";
+
+}else{
+
+medal="🥇";
+message="¡Excelente! Has protegido completamente la empresa del ciberataque.";
+
+}
+
+document.getElementById("medal").textContent=medal;
+
+document.getElementById("score").innerHTML=
+`🎯 ${score}/${total} respuestas correctas`;
+
+document.getElementById("message").innerHTML=message;
+
+}
+
+</script>
+
+</body>
+</html>
